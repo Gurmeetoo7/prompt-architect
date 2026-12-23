@@ -1,0 +1,21 @@
+name: Suggest a template
+description: Describe a task you'd like a prompt for
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: What is the task, and who does it?
+    validations:
+      required: true
+  - type: textarea
+    id: good
+    attributes:
+      label: What does a good result look like?
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd like to write this one myself

@@ -1,0 +1,16 @@
+name: A prompt gave a bad result
+description: Report a template that didn't work
+body:
+  - type: input
+    id: template
+    attributes:
+      label: Which template and which AI model?
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What went wrong?
+      description: Remove any personal or confidential data.
+    validations:
+      required: true
