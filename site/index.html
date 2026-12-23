@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prompt Architect</title>
+<meta name="claude:search" content="A prompt builder for everyday work tasks. Say or type what you need, pick a template, fill in the blanks and copy a finished prompt for Claude, ChatGPT or Gemini. White page with a blue header, a form on one side and the live prompt on the other. Also known as a prompt generator or prompt template library.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Pick a task, fill in the blanks and copy a finished prompt for Claude, ChatGPT or Gemini. Free and open source.">
+<meta property="og:title" content="Prompt Architect">
+<meta property="og:description" content="Pick a task, fill in the blanks and copy a finished AI prompt. Free and open source.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gurmeetoo7.github.io/prompt-architect/">
+<meta property="og:image" content="https://gurmeetoo7.github.io/prompt-architect/preview.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#0f1217);--sheet:light-dark(#fff,#171c24);--ink:light-dark(#10131a,#eceef2);--soft:light-dark(#525a68,#a9b2c0);--line:light-dark(#d9d8d2,#303846);--blue:light-dark(#0b4f8a,#8cc4f5);--band:light-dark(#0b4f8a,#0a2f52);--tint:light-dark(#e3eef8,#1b3a57);--red:light-dark(#b3101d,#ff9a8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Literata,Georgia,serif;overflow-x:clip}
+h1,h2{font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--sheet);padding:8px 16px}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:6px;background:var(--sheet);padding:10px 12px;font-size:16px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding-block:clamp(24px,4vw,44px)}
+h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:8px 0 20px;color:#dbe9f6;max-width:56ch}
+.ask{display:flex;gap:8px;max-width:760px}
+.ask input{background:#fff;color:#10131a;border-color:#fff;min-height:52px}
+.ask button{background:#fff;color:#0b4f8a;border-color:#fff}
+header :focus-visible{outline-color:#fff}
+#picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#picks button{background:transparent;color:#fff;border-color:#7fa9cd;text-align:left}
+#picks button[aria-pressed=true]{background:#fff;color:#0b4f8a;border-color:#fff;font-weight:600}
+</style>
+<header><div class="w">
+<h1>Prompt Architect</h1>
+<p>Pick a task, fill in the blanks, and copy a finished prompt into Claude, ChatGPT or Gemini.</p>
+<div class="ask"><input id="need" autocomplete="off" aria-label="What do you need to get done?" placeholder="What do you need to get done?"><button class="mic" type="button" data-for="need" hidden>Speak</button></div>
+<div id="picks" role="group" aria-label="Templates"></div>
+</div></header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);padding-block:clamp(24px,4vw,48px);align-items:start}
+h2{font-size:27px}
+#use{color:var(--soft);margin:8px 0 16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.f{margin-top:20px}
+.f label{font-weight:600;display:block}
+.f small{display:block;color:var(--soft);font-size:15px;margin-bottom:6px}
+.f textarea{resize:vertical;min-height:52px;display:block}
+.f .mic{margin-top:6px}
+.mic.on{background:var(--red);color:light-dark(#fff,#10131a);border-color:var(--red)}
+.note{color:var(--soft);font-size:15px;margin-top:16px}
+.out{background:var(--sheet);border:1px solid var(--line);border-radius:8px;overflow:clip}
+.out .row{padding:12px 16px;border-bottom:1px solid var(--line);justify-content:space-between}
+#left{font-weight:600}
+#left.todo{color:var(--red)}
+#copy{background:var(--band);color:#fff;border-color:var(--band);font-weight:600}
+#prompt{margin:0;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.6 ui-monospace,Consolas,monospace;max-height:70vh;overflow:auto}
+#prompt mark{background:var(--tint);color:inherit;border-radius:3px;padding:1px 2px}
+#prompt mark.todo{background:none;color:var(--red);font-weight:700}
+.go{padding:12px 16px;border-top:1px solid var(--line)}
+a{color:var(--blue)}
+.go a{display:inline-block;padding:10px 12px 10px 0}
+footer{border-top:1px solid var(--line);padding-block:28px}
+footer p+p{margin-top:8px}
+@media(max-width:680px){main{grid-template-columns:minmax(0,1fr)}#prompt{max-height:none}#picks{flex-wrap:nowrap;overflow-x:auto;padding:4px 4px 8px;margin-inline:-4px}#picks button{flex:none}}
+</style>
+<main class="w">
+<section aria-labelledby="title">
+<h2 id="title"></h2><p id="use"></p>
+<div class="row"><button id="sample" type="button">Use sample details</button><button id="clear" type="button">Clear</button></div>
+<p class="note" id="demo">These are made-up sample details. Choose Clear to add your own.</p>
+<div id="fields"></div>
+<p class="note" id="weak"></p>
+</section>
+<section aria-label="Your prompt">
+<div class="out">
+<div class="row"><span id="left" role="status"></span><button id="copy" type="button">Copy prompt</button></div>
+<pre id="prompt" tabindex="0"></pre>
+<div class="go">Paste it into <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a> <a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a> <a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a></div>
+</div>
+</section>
+</main>
+<footer><div class="w">
+<p>This page doesn't save or send what you type. <span id="voice" hidden>If you use Speak, your browser's speech service turns your voice into text.</span> Check any AI answer before you rely on it.</p>
+<p>Free and open source under the MIT licence. <a href="https://github.com/Gurmeetoo7/prompt-architect">Get the code, add a template or report a problem on GitHub</a>.</p>
+</div></footer>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const {templates, examples} = JSON.parse($('data').textContent);
+// "Something else" builds a prompt from the skill's general blueprint.
+templates.push({id: 'something-else', title: 'Something else', use: 'Any task the templates don\'t cover',
+  weak: 'Vague answers here give a vague prompt. Say who will read the result and what a good one looks like.',
+  vars: [['TASK', 'what you want done, as specifically as you can'], ['READER', 'who the result is for and what they will do with it'],
+    ['MATERIAL', 'notes, data or text the AI should work from, or "none"'], ['FORMAT', 'length, layout and tone'],
+    ['RULES', 'what it must include or avoid']],
+  prompt: '<context>\nThe result is for: [READER]\n</context>\n<input>\n[MATERIAL]\n</input>\n<task>\n[TASK]\n</task>\n<constraints>\n[RULES]\nUse only facts from the input or ones you can support. Label every assumption.\n</constraints>\n<output_format>\n[FORMAT]\n</output_format>\n<when_unsure>\nIf something essential is missing, ask one short question before you start. Otherwise continue and list what you assumed.\n</when_unsure>'});
+examples['something-else'] = {TASK: 'Write a one-page guide to our new leave request process', READER: 'New employees in their first week, who need to book leave without asking HR',
+  MATERIAL: 'Requests go in the staff app. Give 10 working days\' notice. The team lead replies within 2 days. Sick leave is by phone before 9 am.',
+  FORMAT: 'Under 250 words, numbered steps, friendly and plain', RULES: 'Include the sick leave rule. No HR jargon.'};
+const state = {id: templates[0].id, values: {}, need: ''};
+const now = () => templates.find(t => t.id === state.id);
+const vals = () => state.values[state.id] ??= {};
+const nice = k => (k[0] + k.slice(1).toLowerCase()).replaceAll('_', ' ');
+const el = (tag, props) => Object.assign(document.createElement(tag), props);
+
+function matches(text) {
+  const skip = new Set('a an the to of for my me i need want prompt that and or in on with into from write make help turn some please get it is'.split(' '));
+  const words = text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2 && !skip.has(w));
+  return templates.slice(0, -1).map(t => {
+    const hay = `${t.title} ${t.use} ${t.category}`.toLowerCase();
+    return [t, words.filter(w => hay.includes(w.replace(/(ing|s)$/, ''))).length];
+  }).filter(m => m[1]).sort((a, b) => b[1] - a[1]).map(m => m[0]);
+}
+function drawPicks() {
+  const typed = state.need.trim(), found = typed ? matches(typed) : [];
+  const list = typed ? [...found, templates.at(-1)] : templates;
+  $('picks').replaceChildren(...list.map(t => {
+    const b = el('button', {type: 'button', textContent: t.title});
+    b.setAttribute('aria-pressed', t.id === state.id);
+    b.onclick = () => pick(t.id);
+    return b;
+  }));
+}
+function pick(id) {
+  state.id = id;
+  if (id === 'something-else' && state.need.trim() && !vals().TASK) vals().TASK = state.need.trim();
+  drawPicks(); drawForm(); save();
+}
+function drawForm() {
+  const t = now();
+  $('title').textContent = t.title;
+  $('use').textContent = t.use + '.';
+  $('weak').textContent = 'Watch out for: ' + t.weak;
+  $('sample').hidden = !examples[t.id];
+  $('fields').replaceChildren(...t.vars.map(([k, hint]) => {
+    const f = el('div', {className: 'f'}), id = 'v-' + k;
+    const box = el('textarea', {id, value: vals()[k] || '', rows: Math.min(8, Math.max(2, (vals()[k] || '').split('\n').length + 1))});
+    box.oninput = () => { vals()[k] = box.value; drawPrompt(); save(); };
+    const mic = el('button', {type: 'button', className: 'mic', textContent: 'Speak', hidden: !voice});
+    mic.dataset.for = id; mic.setAttribute('aria-label', 'Speak: ' + nice(k));
+    f.append(el('label', {htmlFor: id, textContent: nice(k)}), el('small', {textContent: hint[0].toUpperCase() + hint.slice(1)}), box, mic);
+    return f;
+  }));
+  drawPrompt();
+}
+function fill(put) {
+  const known = new Set(now().vars.map(v => v[0]));
+  let last = 0;
+  const p = now().prompt;
+  for (const m of p.matchAll(/\[([A-Z][A-Z0-9_]*)\]/g)) {
+    if (!known.has(m[1])) continue;
+    put(p.slice(last, m.index));
+    const v = (vals()[m[1]] || '').trim();
+    put(v || m[0], v ? 'ok' : 'todo');
+    last = m.index + m[0].length;
+  }
+  put(p.slice(last));
+}
+const text = () => { let s = ''; fill(x => s += x); return s; };
+function drawPrompt() {
+  const out = [];
+  fill((s, kind) => out.push(kind ? el('mark', {className: kind, textContent: s}) : s));
+  $('prompt').replaceChildren(...out);
+  const ex = examples[state.id];
+  $('demo').hidden = !ex || now().vars.some(([k]) => vals()[k] !== ex[k]);
+  const n = now().vars.filter(([k]) => !(vals()[k] || '').trim()).length;
+  $('left').textContent = n ? `${n} blank${n > 1 ? 's' : ''} left` : 'Ready to copy';
+  $('left').className = n ? 'todo' : '';
+}
+$('need').oninput = e => { state.need = e.target.value; drawPicks(); save(); };
+$('need').onkeydown = e => { if (e.key === 'Enter') pick((matches(state.need)[0] || templates.at(-1)).id); };
+$('sample').onclick = () => { state.values[state.id] = {...examples[state.id]}; drawForm(); save(); };
+$('clear').onclick = () => { state.values[state.id] = {}; drawForm(); save(); $('fields').querySelector('textarea').focus(); };
+let timer;
+$('copy').onclick = async () => {
+  let ok = true;
+  try { await navigator.clipboard.writeText(text()); }
+  catch { ok = false; getSelection().selectAllChildren($('prompt')); }
+  $('copy').textContent = ok ? 'Copied' : 'Selected: press Ctrl+C or Cmd+C';
+  clearTimeout(timer); timer = setTimeout(() => $('copy').textContent = 'Copy prompt', 2500);
+};
+
+// Voice: Claude's dictation inside Claude, the browser's own speech recognition elsewhere.
+let voice = null, target = null, button = null;
+function heard(s) {
+  if (!target?.isConnected || !s.trim()) return;
+  target.value = (target.value.trim() ? target.value.trimEnd() + ' ' : '') + s.trim();
+  target.dispatchEvent(new Event('input'));
+}
+function idle() { if (button) { button.classList.remove('on'); button.textContent = 'Speak'; } button = target = null; }
+function enable(v) {
+  voice = v; $('voice').hidden = false;
+  document.querySelectorAll('.mic').forEach(b => b.hidden = false);
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('.mic');
+  if (!b || !voice) return;
+  if (button) { const same = button === b; await voice.stop(); idle(); if (same) return; }
+  button = b; target = $(b.dataset.for);
+  b.classList.add('on'); b.textContent = 'Listening. Tap to stop';
+  try { await voice.start(); } catch { idle(); b.textContent = 'Microphone not available'; }
+});
+if (window.claude?.use) {
+  window.claude.use('dictation').then(d => {
+    if (!d) return;
+    d.onFinal(r => heard(r.text));
+    d.onState(s => { if (s.state === 'idle') idle(); });
+    enable({start: () => d.start(), stop: () => d.stop()});
+  }).catch(() => {});
+} else {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    const r = new SR();
+    r.continuous = true; r.lang = navigator.language || 'en';
+    let ended = null;
+    r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) heard(e.results[i][0].transcript); };
+    r.onend = () => { ended?.(); ended = null; idle(); };
+    enable({start: async () => r.start(), stop: () => new Promise(done => { ended = done; r.stop(); setTimeout(done, 1500); })});
+  }
+}
+
+// Keep a visitor's typing when a new version of the page loads inside Claude.
+function save() { window.claude?.hot?.snapshot?.(() => JSON.parse(JSON.stringify(state))); }
+function start(old) {
+  if (old?.id && templates.some(t => t.id === old.id)) Object.assign(state, old);
+  else state.values[state.id] = {...examples[state.id]};
+  $('need').value = state.need;
+  drawPicks(); drawForm();
+}
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

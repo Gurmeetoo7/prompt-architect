@@ -1,0 +1,31 @@
+{
+  "meeting-notes-to-actions": {
+    "TEAM_CONTEXT": "Website relaunch for a bakery chain. Present: Asha (project lead), Tom (design), Lina (web).",
+    "MEETING_NOTES": "tom showed homepage v3, everyone fine with it, go ahead\nlina says order form breaks on older phones, will fix by friday 15 jan\nasha - maybe a loyalty page later? not sure\nneed photos of new shops. nobody picked this up\nlaunch stays 2 feb"
+  },
+  "user-story-from-request": {
+    "PRODUCT_CONTEXT": "A booking app used by a chain of dental clinics. Users are receptionists and patients.",
+    "REQUEST": "Patients keep forgetting appointments and we lose the slot. Can the app remind them and let them cancel easily? Must be quick to use."
+  },
+  "status-report-from-updates": {
+    "PROJECT_GOAL": "Move 40 stores to the new till system by 31 March.",
+    "READER": "The operations director, who decides on budget and store closing hours.",
+    "RAW_UPDATES": "- 12 stores done, 4 this week\n- installer off sick, 2 stores moved to next week\n- supplier says card readers may arrive 10 days late\n- training video finished\n- need a yes on Sunday installs by 20 Jan"
+  },
+  "process-automation-audit": {
+    "TOOLS": "Gmail, Google Sheets, an online accounting package",
+    "LIMITS": "Up to 50 dollars a month. A manager must approve every payment.",
+    "PROCESS_STEPS": "1. Download supplier invoices from email, 40 a week, 2 min each\n2. Type the totals into a sheet, 3 min each\n3. Check against the order, 4 min each\n4. Manager approves payment, 1 min each\n5. Email the supplier to confirm, 2 min each"
+  },
+  "support-reply-draft": {
+    "BRAND_VOICE": "Warm, brief, no jargon",
+    "CUSTOMER_MESSAGE": "Ordered a lamp 9 days ago and nothing has arrived. Tracking hasn't moved since Monday. I need it for a party on Saturday. What is going on?",
+    "FACTS": "Order sent 8 days ago. Courier shows a depot delay. We can send a replacement by next-day delivery at no cost, or refund in full. Refunds take 3 to 5 working days."
+  },
+  "code-change-request": {
+    "PROJECT_CONTEXT": "Python 3.12, Flask, tests in pytest, type hints throughout",
+    "CHANGE": "The sign-up form should reject an email address that is already registered, ignoring upper and lower case.",
+    "DONE_MEANS": "A new test signs up with ANA@example.com after ana@example.com and gets the 'already registered' message. All existing tests pass.",
+    "ALLOWED_FILES": "app/signup.py, tests/test_signup.py"
+  }
+}

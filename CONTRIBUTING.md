@@ -27,6 +27,8 @@ python scripts/validate.py
 python -m unittest discover tests
 ```
 
+The web page is built from the templates, so a new template appears there once it is merged. To see the page yourself, run `python scripts/build_site.py` and open `dist/site/index.html`. Sample details for a template go in `site/examples.json` and are optional.
+
 ## Template rules
 
 - It solves one task that you, or someone you know, actually does.

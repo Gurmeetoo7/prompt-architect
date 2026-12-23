@@ -10,6 +10,8 @@ Prompt Architect is an open-source skill with three parts:
 
 ## Use it
 
+**In your browser.** Open [Prompt Architect](https://gurmeetoo7.github.io/prompt-architect/), pick a task, fill in the blanks by typing or speaking, and copy the prompt. The page doesn't save or send what you type.
+
 **As a Claude skill.** Run `python scripts/package.py`, then upload `dist/prompt-architect.skill` where your Claude app lets you add skills. For Claude Code, copy `skills/prompt-architect` into `~/.claude/skills/`.
 
 **Without installing anything.** Open a file in [`templates`](skills/prompt-architect/templates), copy the prompt, and replace the `[VARIABLES]`.

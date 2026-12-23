@@ -1,3 +1,4 @@
+import json
 import sys
 import tempfile
 import unittest
@@ -5,6 +6,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import build_site
 import package
 import validate
 
@@ -45,6 +47,20 @@ class Package(unittest.TestCase):
                 names = archive.namelist()
         self.assertIn("prompt-architect/SKILL.md", names)
         self.assertIn("prompt-architect/templates/code-change-request.md", names)
+
+
+class Site(unittest.TestCase):
+    def test_every_template_reaches_the_page_with_its_variables(self):
+        examples = json.loads((build_site.SITE / "examples.json").read_text(encoding="utf-8"))
+        ids = set()
+        for path in validate.TEMPLATES.glob("*.md"):
+            item = build_site.read(path)
+            ids.add(item["id"])
+            names = {name for name, _ in item["vars"]}
+            self.assertEqual(names, set(validate.VARIABLE.findall(item["prompt"])), path.name)
+            if item["id"] in examples:
+                self.assertEqual(names, set(examples[item["id"]]), path.name)
+        self.assertLessEqual(set(examples), ids)
 
 
 if __name__ == "__main__":
